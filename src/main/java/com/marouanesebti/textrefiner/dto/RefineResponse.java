@@ -1,4 +1,8 @@
 package com.marouanesebti.textrefiner.dto;
 
-public record RefineResponse(String refinedText) {
+import com.marouanesebti.textrefiner.model.Tone;
+
+import java.util.List;
+
+public record RefineResponse(String refinedText, Tone tone, List<String> changes) {
 }
