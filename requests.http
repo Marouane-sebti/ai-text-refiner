@@ -24,3 +24,32 @@ POST http://localhost:8080/api/v1/refine
 Content-Type: application/json
 
 { "text": "hello", "tone": "ANGRY" }
+### Evaluate: good rewrite (expect GOOD)
+POST http://localhost:8080/api/v1/evaluate
+Content-Type: application/json
+
+{ "originalText": "hey can u send me the report asap, its kinda urgent",
+  "refinedText": "Could you please send me the report as soon as possible? It is quite urgent.",
+  "tone": "PROFESSIONAL" }
+
+### Evaluate: invented facts (expect NEEDS_REVIEW)
+POST http://localhost:8080/api/v1/evaluate
+Content-Type: application/json
+
+{ "originalText": "hey can u send me the report asap, its kinda urgent",
+  "refinedText": "Dear Mr. Smith, please send me the Q3 financial report by Friday 5 PM, as the board meeting is on Monday.",
+  "tone": "PROFESSIONAL" }
+
+### Evaluate: wrong tone (expect NEEDS_REVIEW)
+POST http://localhost:8080/api/v1/evaluate
+Content-Type: application/json
+
+{ "originalText": "Please be informed that the meeting has been postponed to Monday.",
+  "refinedText": "yo the meeting got pushed to monday lol",
+  "tone": "FORMAL" }
+
+### Evaluate: validation errors (expect 400 with "errors")
+POST http://localhost:8080/api/v1/evaluate
+Content-Type: application/json
+
+{ "originalText": "", "tone": null }

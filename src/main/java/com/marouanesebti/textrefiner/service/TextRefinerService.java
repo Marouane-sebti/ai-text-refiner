@@ -1,6 +1,7 @@
 package com.marouanesebti.textrefiner.service;
 
 import com.marouanesebti.textrefiner.dto.RefineResponse;
+import com.marouanesebti.textrefiner.exception.AiServiceException;
 import com.marouanesebti.textrefiner.model.RefineResult;
 import com.marouanesebti.textrefiner.model.Tone;
 import org.springframework.ai.chat.client.AdvisorParams;
@@ -22,15 +23,20 @@ public class TextRefinerService {
     }
 
     public RefineResponse refine(String text, Tone tone) {
-        RefineResult result = chatClient.prompt()
-                .system(s -> s.text(systemPrompt).param("tone", tone.getDescription()))
-                .user(u -> u.text("Text to rewrite:\n{text}").param("text", text))
-                .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
-                .call()
-                .entity(RefineResult.class);
+        RefineResult result;
+        try {
+            result = chatClient.prompt()
+                    .system(s -> s.text(systemPrompt).param("tone", tone.getDescription()))
+                    .user(u -> u.text("Text to rewrite:\n{text}").param("text", text))
+                    .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
+                    .call()
+                    .entity(RefineResult.class);
+        } catch (RuntimeException e) {
+            throw new AiServiceException("The AI model could not rewrite the text", e);
+        }
 
         if (result == null || result.refinedText() == null || result.refinedText().isBlank()) {
-            throw new IllegalStateException("The AI model returned an empty rewrite");
+            throw new AiServiceException("The AI model returned an empty rewrite");
         }
 
         return new RefineResponse(result.refinedText(), tone, result.changes());
