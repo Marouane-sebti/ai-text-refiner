@@ -17,7 +17,7 @@ public class TextRefinerController {
     private final TextRefinerService textRefinerService;
     private final EvaluationService evaluationService;
 
-    public TextRefinerController(TextRefinerService textRefinerService,EvaluationService evaluationService) {
+    public TextRefinerController(TextRefinerService textRefinerService, EvaluationService evaluationService) {
         this.textRefinerService = textRefinerService;
         this.evaluationService = evaluationService;
     }
